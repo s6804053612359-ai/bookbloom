@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookBloom — ร้านหนังสือออนไลน์</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Thai & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1B4332',
+              dark: '#122E22',
+              light: '#2D6A4F',
+            },
+            sage: {
+              DEFAULT: '#40916C',
+              light: '#52B788',
+              soft: '#D8F3DC',
+              muted: '#95D5B2',
+            },
+            cream: {
+              DEFAULT: '#FBF9F5',
+              warm: '#F4F1EA',
+              card: '#FFFFFF',
+            },
+            peach: {
+              DEFAULT: '#F4A261',
+              deep: '#E76F51',
+              soft: '#FDE8D7',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Noto Sans Thai"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --forest: #1B4332;
+      --sage: #40916C;
+      --cream: #FBF9F5;
+      --peach: #F4A261;
+      --peach-deep: #E76F51;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: var(--cream);
+      color: #1F2937;
+    }
+
+    /* Realistic CSS Book Cover Styling */
+    .book-cover {
+      position: relative;
+      aspect-ratio: 3 / 4.2;
+      border-radius: 0.45rem 0.75rem 0.75rem 0.45rem;
+      box-shadow:
+        inset 6px 0 12px rgba(0, 0, 0, 0.22),
+        inset -2px 0 4px rgba(255, 255, 255, 0.15),
+        0 10px 20px -6px rgba(27, 67, 50, 0.22);
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .book-cover::before {
+      /* Spine highlight */
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 8px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      z-index: 2;
+    }
+
+    .book-cover::after {
+      /* Subtle paper sheen */
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 45%, rgba(0,0,0,0.08) 100%);
+      pointer-events: none;
+    }
+
+    .book-card:hover .book-cover {
+      transform: translateY(-6px) rotate(-1deg);
+      box-shadow:
+        inset 6px 0 12px rgba(0, 0, 0, 0.22),
+        0 18px 28px -8px rgba(27, 67, 50, 0.32);
+    }
+
+    .book-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -10px rgba(27, 67, 50, 0.14);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F1EA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #95D5B2;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #40916C;
+    }
+
+    /* Modal / Drawer Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.22s ease-out forwards; }
+    .animate-slideUp { animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slideInRight { animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Hero botanical pattern */
+    .hero-pattern {
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(82, 183, 136, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(244, 162, 97, 0.18) 0%, transparent 40%);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-forest/10 shadow-sm">
+    <!-- Top announcement bar -->
+    <div class="bg-forest text-white text-xs py-1.5 px-4 text-center">
+      <span>🌿 ส่งฟรีทั่วประเทศเมื่อสั่งซื้อครบ 500 บาท • โปรโมชันเปิดตัวร้าน BookBloom ลดสูงสุด 20%</span>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-3">
+        <!-- Logo -->
+        <a href="#home" onclick="switchView('store'); return true;" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-forest flex items-center justify-center shadow-sm group-hover:bg-forest-light transition-colors">
+            <!-- Custom SVG Logo: Open Book + Sprouting Leaf -->
+            <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BookBloom Logo">
+              <!-- Leaf -->
+              <path d="M20 19C20 11 27 6 33 6C33 13 28 19 20 19Z" fill="#52B788"/>
+              <path d="M20 19C20 13 15 9 10 9C10 14 14 19 20 19Z" fill="#F4A261"/>
+              <path d="M20 20V12" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Open Book -->
+              <path d="M7 22.5C11.5 21 16 21.5 20 24C24 21.5 28.5 21 33 22.5V32.5C28.5 31 24 31.5 20 34C16 31.5 11.5 31 7 32.5V22.5Z" fill="#FBF9F5" stroke="#D8F3DC" stroke-width="1.2"/>
+              <path d="M20 24V34" stroke="#1B4332" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-serif font-bold text-xl md:text-2xl text-forest tracking-tight">Book<span class="text-sage">Bloom</span></div>
+            <div class="text-[10px] text-sage tracking-wider hidden sm:block">ร้านหนังสือออนไลน์</div>
+          </div>
+        </a>
+
+        <!-- Desktop Search Bar -->
+        <div class="hidden lg:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <input
+              type="text"
+              id="headerSearchInput"
+              oninput="handleGlobalSearch(this.value)"
+              placeholder="ค้นหาชื่อหนังสือ, ผู้เขียน, หรือหมวดหมู่..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-full bg-cream-warm border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition"
+            />
+            <i data-lucide="search" class="w-4 h-4 text-forest/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Order History Button -->
+          <button
+            onclick="switchView('orders')"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-forest hover:bg-sage-soft/60 transition"
+            title="ประวัติคำสั่งซื้อ"
+          >
+            <i data-lucide="package" class="w-4 h-4"></i>
+            <span class="hidden xl:inline">คำสั่งซื้อ</span>
+          </button>
+
+          <!-- Admin Button -->
+          <button
+            onclick="switchView('admin')"
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium bg-cream-warm text-forest border border-forest/15 hover:bg-forest hover:text-white transition"
+          >
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span class="hidden xl:inline">จัดการร้าน</span>
+          </button>
+
+          <!-- Auth Button -->
+          <button
+            id="authBtn"
+            onclick="openAuthModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-forest hover:bg-sage-soft/60 transition"
+          >
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="authBtnText" class="hidden sm:inline">เข้าสู่ระบบ</span>
+          </button>
+
+          <!-- Cart Button -->
+          <button
+            onclick="openCartDrawer()"
+            class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-light shadow-sm transition"
+          >
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">ตะกร้า</span>
+            <span
+              id="cartBadge"
+              class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-peach-deep text-white text-[11px] font-bold flex items-center justify-center shadow"
+            >0</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button
+            onclick="toggleMobileMenu()"
+            class="lg:hidden p-2 rounded-full text-forest hover:bg-sage-soft/60 transition"
+            aria-label="เมนู"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Sub Navigation Menu -->
+      <nav class="hidden lg:flex items-center justify-between border-t border-forest/5 py-2.5 text-sm">
+        <div class="flex items-center gap-6 font-medium text-gray-700">
+          <a href="#home" onclick="switchView('store')" class="hover:text-forest transition">หน้าหลัก</a>
+          <a href="#catalog" onclick="switchView('store'); resetFilters();" class="hover:text-forest transition">หนังสือทั้งหมด</a>
+          <a href="#categories" onclick="switchView('store')" class="hover:text-forest transition">หมวดหมู่</a>
+          <a href="#bestsellers" onclick="switchView('store')" class="hover:text-forest transition">หนังสือขายดี</a>
+          <a href="#sale" onclick="switchView('store')" class="hover:text-peach-deep transition">โปรโมชันลดราคา</a>
+          <a href="#about" onclick="switchView('store')" class="hover:text-forest transition">เกี่ยวกับร้าน</a>
+          <a href="#contact" onclick="switchView('store')" class="hover:text-forest transition">ติดต่อเรา</a>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-sage font-medium">
+          <span class="inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> หนังสือลิขสิทธิ์แท้ 100%</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-forest/10 bg-white px-4 py-4 space-y-3 animate-fadeIn">
+      <div class="relative">
+        <input
+          type="text"
+          id="mobileSearchInput"
+          oninput="handleGlobalSearch(this.value)"
+          placeholder="ค้นหาชื่อหนังสือ, ผู้เขียน, หมวดหมู่..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-full bg-cream-warm border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"
+        />
+        <i data-lucide="search" class="w-4 h-4 text-forest/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm font-medium pt-1">
+        <a href="#home" onclick="switchView('store'); toggleMobileMenu();" class="px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">หน้าหลัก</a>
+        <a href="#catalog" onclick="switchView('store'); resetFilters(); toggleMobileMenu();" class="px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">หนังสือทั้งหมด</a>
+        <a href="#categories" onclick="switchView('store'); toggleMobileMenu();" class="px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">หมวดหมู่</a>
+        <a href="#about" onclick="switchView('store'); toggleMobileMenu();" class="px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">เกี่ยวกับร้าน</a>
+        <a href="#contact" onclick="switchView('store'); toggleMobileMenu();" class="px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">ติดต่อเรา</a>
+        <button onclick="switchView('orders'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl hover:bg-cream-warm text-forest">ประวัติคำสั่งซื้อ</button>
+        <button onclick="switchView('admin'); toggleMobileMenu();" class="col-span-2 text-center px-3 py-2.5 rounded-xl bg-forest text-white font-semibold">ระบบจัดการร้าน (Admin)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: STOREFRONT ==================== -->
+    <div id="viewStore">
+
+      <!-- HERO BANNER -->
+      <section id="home" class="relative overflow-hidden bg-gradient-to-br from-forest via-forest-light to-sage text-white hero-pattern">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+          <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- Left Text -->
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-peach-soft text-xs sm:text-sm font-medium">
+                <i data-lucide="sparkles" class="w-4 h-4 text-peach"></i>
+                <span>เปลี่ยนจากระบบยืม-คืน สู่ร้านหนังสือออนไลน์เต็มรูปแบบ</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
+                “เรื่องราวดี ๆ เริ่มต้นจาก<br class="hidden sm:inline" />
+                <span class="text-peach-soft">หนังสือเล่มโปรด</span>”
+              </h1>
+              <p class="text-base sm:text-lg text-sage-soft/95 max-w-xl mx-auto lg:mx-0">
+                “ค้นพบหนังสือที่ใช่ เติมแรงบันดาลใจให้ทุกวัน” — คัดสรรหนังสือคุณภาพหลากหลายหมวดหมู่ จัดส่งรวดเร็วถึงหน้าบ้านคุณ
+              </p>
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                <a
+                  href="#catalog"
+                  onclick="resetFilters();"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-peach text-forest-dark font-bold shadow-lg hover:bg-peach-deep hover:text-white transition transform hover:-translate-y-0.5"
+                >
+                  <i data-lucide="book-open" class="w-5 h-5"></i>
+                  <span>เลือกซื้อหนังสือ</span>
+                </a>
+                <a
+                  href="#catalog"
+                  onclick="filterByTag('bestseller')"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-semibold border border-white/30 transition"
+                >
+                  <i data-lucide="flame" class="w-5 h-5 text-peach"></i>
+                  <span>ดูหนังสือขายดี</span>
+                </a>
+              </div>
+              <!-- Stats -->
+              <div class="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-6 border-t border-white/15">
+                <div>
+                  <div class="text-2xl font-bold text-white" id="heroBookCount">19+</div>
+                  <div class="text-xs text-sage-soft">เล่มพร้อมส่ง</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-bold text-peach">10</div>
+                  <div class="text-xs text-sage-soft">หมวดหมู่ยอดนิยม</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-bold text-white">24 ชม.</div>
+                  <div class="text-xs text-sage-soft">จัดส่งรวดเร็ว</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Stacked CSS Books Showcase -->
+            <div class="lg:col-span-5 hidden sm:flex justify-center items-center relative min-h-[300px]">
+              <div class="relative w-72 h-72 flex items-center justify-center">
+                <div class="absolute -left-4 top-6 w-36 -rotate-12 opacity-90 hover:rotate-0 hover:z-20 transition duration-500 cursor-pointer" onclick="openBookModal('BK003')">
+                  <div class="book-cover p-3 flex flex-col justify-between text-white" style="background: linear-gradient(145deg, #264653, #2A9D8F);">
+                    <div class="text-[9px] uppercase tracking-widest opacity-75">จิตวิทยา</div>
+                    <div class="font-bold text-sm leading-snug">คิดเร็วและช้า</div>
+                    <div class="text-[10px] opacity-80">Daniel Kahneman</div>
+                  </div>
+                </div>
+                <div class="absolute -right-2 top-8 w-36 rotate-12 opacity-90 hover:rotate-0 hover:z-20 transition duration-500 cursor-pointer" onclick="openBookModal('BK002')">
+                  <div class="book-cover p-3 flex flex-col justify-between text-white" style="background: linear-gradient(145deg, #1D3557, #457B9D);">
+                    <div class="text-[9px] uppercase tracking-widest opacity-75">เทคโนโลยี</div>
+                    <div class="font-bold text-sm leading-snug">Clean Code</div>
+                    <div class="text-[10px] opacity-80">Robert C. Martin</div>
+                  </div>
+                </div>
+                <div class="relative z-10 w-44 hover:scale-105 transition duration-500 cursor-pointer" onclick="openBookModal('BK001')">
+                  <div class="book-cover p-4 flex flex-col justify-between text-forest-dark" style="background: linear-gradient(145deg, #FDE8D7, #F4A261);">
+                    <div class="flex justify-between items-center">
+                      <span class="text-[10px] uppercase tracking-widest font-bold">Bestseller</span>
+                      <i data-lucide="award" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="font-serif font-bold text-xl leading-tight">Atomic<br/>Habits</div>
+                      <div class="w-8 h-0.5 bg-forest-dark my-2"></div>
+                      <div class="text-xs font-medium">James Clear</div>
+                    </div>
+                    <div class="text-[11px] font-bold bg-forest text-white px-2 py-0.5 rounded-full self-start">฿295</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POPULAR CATEGORIES -->
+      <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Explore Genres</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-forest">หมวดหมู่หนังสือยอดนิยม</h2>
+          </div>
+          <a href="#catalog" onclick="resetFilters()" class="text-sm font-medium text-sage hover:text-forest inline-flex items-center gap-1">
+            ดูทั้งหมด <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- FEATURED / RECOMMENDED BOOKS -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-peach-deep">Editor's Picks</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-forest">หนังสือแนะนำ</h2>
+          </div>
+          <a href="#catalog" onclick="filterByTag('featured')" class="text-sm font-medium text-sage hover:text-forest inline-flex items-center gap-1">
+            ดูทั้งหมด <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        <div id="featuredGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- BESTSELLING BOOKS -->
+      <section id="bestsellers" class="bg-cream-warm/80 py-12 my-4 border-y border-forest/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-peach-deep">Top Charts</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-forest flex items-center gap-2">
+                <i data-lucide="flame" class="w-7 h-7 text-peach-deep"></i>
+                หนังสือขายดี
+              </h2>
+            </div>
+            <a href="#catalog" onclick="filterByTag('bestseller')" class="text-sm font-medium text-sage hover:text-forest inline-flex items-center gap-1">
+              ดูทั้งหมด <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+          <div id="bestsellerGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ON-SALE BOOKS -->
+      <section id="sale" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-peach-deep">Special Deals</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-forest flex items-center gap-2">
+              <i data-lucide="percent" class="w-6 h-6 text-peach-deep"></i>
+              หนังสือลดราคาพิเศษ
+            </h2>
+          </div>
+        </div>
+        <div id="saleGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- FULL CATALOG WITH SEARCH & FILTERS -->
+      <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-3xl shadow-sm border border-forest/10 p-5 sm:p-6 mb-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">All Books</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-forest">หนังสือทั้งหมดในร้าน</h2>
+              <p class="text-sm text-gray-500 mt-1" id="catalogResultText">แสดงทั้งหมด 19 รายการ</p>
+            </div>
+            <button
+              onclick="resetFilters()"
+              class="self-start md:self-auto inline-flex items-center gap-1.5 text-sm font-medium text-peach-deep hover:underline"
+            >
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> ล้างตัวกรองทั้งหมด
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Search -->
+            <div class="relative">
+              <label class="block text-xs font-medium text-gray-500 mb-1">ค้นหาหนังสือ</label>
+              <input
+                type="text"
+                id="catalogSearchInput"
+                oninput="applyFilters()"
+                placeholder="ชื่อหนังสือ, ผู้เขียน..."
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-cream border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"
+              />
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 bottom-3"></i>
+            </div>
+
+            <!-- Category -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1">หมวดหมู่</label>
+              <select
+                id="categoryFilter"
+                onchange="applyFilters()"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"
+              >
+                <option value="all">ทุกหมวดหมู่</option>
+              </select>
+            </div>
+
+            <!-- Price Range -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1">ช่วงราคา</label>
+              <select
+                id="priceFilter"
+                onchange="applyFilters()"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"
+              >
+                <option value="all">ทุกราคา</option>
+                <option value="0-250">ไม่เกิน 250 บาท</option>
+                <option value="251-350">251 - 350 บาท</option>
+                <option value="351-9999">มากกว่า 350 บาท</option>
+              </select>
+            </div>
+
+            <!-- Sort -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1">เรียงลำดับ</label>
+              <select
+                id="sortFilter"
+                onchange="applyFilters()"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-forest/15 text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"
+              >
+                <option value="default">แนะนำล่าสุด</option>
+                <option value="price-asc">ราคาต่ำไปสูง</option>
+                <option value="price-desc">ราคาสูงไปต่ำ</option>
+                <option value="title-asc">ชื่อหนังสือ (ก-ฮ / A-Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="catalogEmptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-forest/20">
+          <div class="w-16 h-16 mx-auto rounded-full bg-cream-warm flex items-center justify-center mb-4">
+            <i data-lucide="book-x" class="w-8 h-8 text-forest/40"></i>
+          </div>
+          <h3 class="text-lg font-bold text-forest mb-1">ไม่พบหนังสือที่ตรงกับการค้นหา</h3>
+          <p class="text-sm text-gray-500 mb-5">ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองเพื่อดูหนังสือทั้งหมด</p>
+          <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-light transition">
+            แสดงหนังสือทั้งหมด
+          </button>
+        </div>
+      </section>
+
+      <!-- ABOUT US -->
+      <section id="about" class="bg-white border-t border-forest/10 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">About BookBloom</span>
+              <h2 class="text-3xl font-bold text-forest">เกี่ยวกับร้าน BookBloom</h2>
+              <p class="text-gray-600 leading-relaxed">
+                <strong>BookBloom</strong> เริ่มต้นจากห้องสมุดชุมชนและระบบยืม-คืนหนังสือเล็ก ๆ ที่เชื่อว่า “หนังสือที่ดีสามารถเปลี่ยนชีวิตและสร้างแรงบันดาลใจให้ทุกวันได้” วันนี้เราเติบโตเป็นร้านหนังสือออนไลน์เต็มรูปแบบ เพื่อให้คุณสามารถเลือกซื้อและเก็บสะสมหนังสือเล่มโปรดไว้ข้างกายได้ตลอดไป
+              </p>
+              <div class="grid grid-cols-2 gap-4 pt-3">
+                <div class="p-4 rounded-2xl bg-cream border border-forest/10">
+                  <i data-lucide="shield-check" class="w-6 h-6 text-sage mb-2"></i>
+                  <div class="font-bold text-forest text-sm">คัดสรรคุณภาพ</div>
+                  <div class="text-xs text-gray-500 mt-1">หนังสือใหม่ ลิขสิทธิ์แท้ทุกเล่ม</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-cream border border-forest/10">
+                  <i data-lucide="truck" class="w-6 h-6 text-peach-deep mb-2"></i>
+                  <div class="font-bold text-forest text-sm">จัดส่งไว แพ็กอย่างดี</div>
+                  <div class="text-xs text-gray-500 mt-1">ห่อกันกระแทกอย่างประณีตทุกออเดอร์</div>
+                </div>
+              </div>
+            </div>
+            <div class="bg-gradient-to-br from-forest to-sage rounded-3xl p-8 text-white shadow-lg">
+              <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="leaf" class="w-6 h-6 text-peach"></i> ทำไมต้องเลือก BookBloom?
+              </h3>
+              <ul class="space-y-3 text-sm text-sage-soft">
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-peach mt-0.5 shrink-0"></i>
+                  <span>มีหนังสือครอบคลุมกว่า 10 หมวดหมู่ ทั้งพัฒนาตนเอง เทคโนโลยี จิตวิทยา และวรรณกรรม</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-peach mt-0.5 shrink-0"></i>
+                  <span>ระบบตะกร้าและคำสั่งซื้อใช้งานง่าย พร้อมติดตามสถานะได้ทันที</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-peach mt-0.5 shrink-0"></i>
+                  <span>โปรโมชันลดราคาพิเศษตลอดทั้งเดือน พร้อมส่งฟรีเมื่อครบ 500 บาท</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-peach mt-0.5 shrink-0"></i>
+                  <span>สามารถยกเลิกคำสั่งซื้อที่ยังไม่จัดส่งได้ด้วยตนเอง</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT US -->
+      <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="text-center max-w-xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Contact Us</span>
+          <h2 class="text-3xl font-bold text-forest mt-1">ติดต่อเรา</h2>
+          <p class="text-sm text-gray-500 mt-2">มีคำถามเกี่ยวกับหนังสือหรือคำสั่งซื้อ? ทีมงาน BookBloom พร้อมดูแลคุณทุกวัน</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="bg-white p-6 rounded-2xl border border-forest/10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-sage-soft text-forest flex items-center justify-center mb-3">
+              <i data-lucide="map-pin" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-forest">ที่อยู่ร้าน</h3>
+            <p class="text-sm text-gray-500 mt-1">123 ถนนหนังสือสุขใจ แขวงลาดยาว<br/>เขตจตุจักร กรุงเทพฯ 10900</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-forest/10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-peach-soft text-peach-deep flex items-center justify-center mb-3">
+              <i data-lucide="phone-call" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-forest">โทรศัพท์ & LINE</h3>
+            <p class="text-sm text-gray-500 mt-1">โทร: 02-123-4567<br/>LINE: @bookbloom</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-forest/10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-sage-soft text-forest flex items-center justify-center mb-3">
+              <i data-lucide="clock" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-forest">เวลาทำการ</h3>
+            <p class="text-sm text-gray-500 mt-1">เปิดบริการทุกวัน<br/>09:00 – 20:00 น.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: ORDER HISTORY ==================== -->
+    <div id="viewOrders" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <button onclick="switchView('store')" class="inline-flex items-center gap-1.5 text-sm text-sage hover:text-forest font-medium mb-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับไปหน้าร้าน
+          </button>
+          <h1 class="text-2xl sm:text-3xl font-bold text-forest">ประวัติคำสั่งซื้อ</h1>
+          <p class="text-sm text-gray-500">ตรวจสอบสถานะการจัดส่ง หรือยกเลิกคำสั่งซื้อที่ยังรอดำเนินการ</p>
+        </div>
+      </div>
+      <div id="ordersList" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: ADMIN DASHBOARD ==================== -->
+    <div id="viewAdmin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <button onclick="switchView('store')" class="inline-flex items-center gap-1.5 text-sm text-sage hover:text-forest font-medium mb-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับไปหน้าร้าน
+          </button>
+          <h1 class="text-2xl sm:text-3xl font-bold text-forest">ระบบจัดการร้าน (Admin Dashboard)</h1>
+          <p class="text-sm text-gray-500">จัดการรายการหนังสือ ราคา สต็อก และอัปเดตสถานะคำสั่งซื้อ</p>
+        </div>
+        <button
+          onclick="openAdminBookModal()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest text-white text-sm font-semibold hover:bg-forest-light shadow-sm transition"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i> เพิ่มหนังสือใหม่
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl p-5 border border-forest/10 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-500">จำนวนหนังสือทั้งหมด</span>
+            <span class="w-9 h-9 rounded-xl bg-sage-soft text-forest flex items-center justify-center"><i data-lucide="book" class="w-4 h-4"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-forest" id="kpiTotalBooks">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-forest/10 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-500">จำนวนคำสั่งซื้อ</span>
+            <span class="w-9 h-9 rounded-xl bg-peach-soft text-peach-deep flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-forest" id="kpiTotalOrders">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-forest/10 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-500">ยอดขายรวม (ไม่รวมยกเลิก)</span>
+            <span class="w-9 h-9 rounded-xl bg-sage-soft text-forest flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-sage" id="kpiTotalSales">฿0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-forest/10 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-500">หนังสือในสต็อกรวม</span>
+            <span class="w-9 h-9 rounded-xl bg-cream-warm text-forest flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span>
+          </div>
+          <div class="text-2xl font-bold text-forest" id="kpiTotalStock">0</div>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex gap-2 mb-5 border-b border-forest/10">
+        <button id="adminTabBooks" onclick="switchAdminTab('books')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-forest text-forest transition">
+          รายการหนังสือ
+        </button>
+        <button id="adminTabOrders" onclick="switchAdminTab('orders')" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-forest transition">
+          รายการคำสั่งซื้อ
+        </button>
+      </div>
+
+      <!-- Admin Books Table -->
+      <div id="adminBooksPanel" class="bg-white rounded-2xl border border-forest/10 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-cream-warm text-forest text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3.5">รหัส</th>
+                <th class="px-4 py-3.5">ชื่อหนังสือ</th>
+                <th class="px-4 py-3.5">หมวดหมู่</th>
+                <th class="px-4 py-3.5 text-right">ราคาขาย</th>
+                <th class="px-4 py-3.5 text-center">สต็อก</th>
+                <th class="px-4 py-3.5">สถานะ</th>
+                <th class="px-4 py-3.5 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminBooksTableBody" class="divide-y divide-forest/5">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Orders Table -->
+      <div id="adminOrdersPanel" class="hidden bg-white rounded-2xl border border-forest/10 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-cream-warm text-forest text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3.5">เลขที่คำสั่งซื้อ</th>
+                <th class="px-4 py-3.5">วันที่</th>
+                <th class="px-4 py-3.5">ลูกค้า</th>
+                <th class="px-4 py-3.5">รายการ</th>
+                <th class="px-4 py-3.5 text-right">ยอดรวม</th>
+                <th class="px-4 py-3.5">สถานะคำสั่งซื้อ</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTableBody" class="divide-y divide-forest/5">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-forest-dark text-white mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div>
+          <div class="font-serif font-bold text-2xl text-white mb-2">Book<span class="text-sage-light">Bloom</span></div>
+          <p class="text-sm text-sage-muted/80 leading-relaxed">
+            “เรื่องราวดี ๆ เริ่มต้นจากหนังสือเล่มโปรด” ร้านหนังสือออนไลน์ที่รวบรวมหนังสือคุณภาพเพื่อทุกช่วงเวลาของคุณ
+          </p>
+        </div>
+        <div>
+          <h4 class="font-bold text-peach-soft mb-3 text-sm">เมนูลัด</h4>
+          <ul class="space-y-2 text-sm text-sage-muted/90">
+            <li><a href="#home" onclick="switchView('store')" class="hover:text-white transition">หน้าหลัก</a></li>
+            <li><a href="#catalog" onclick="switchView('store'); resetFilters();" class="hover:text-white transition">หนังสือทั้งหมด</a></li>
+            <li><button onclick="switchView('orders')" class="hover:text-white transition">ประวัติคำสั่งซื้อ</button></li>
+            <li><button onclick="switchView('admin')" class="hover:text-white transition">ระบบจัดการร้าน (Admin)</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-peach-soft mb-3 text-sm">หมวดหมู่ยอดนิยม</h4>
+          <ul class="space-y-2 text-sm text-sage-muted/90">
+            <li><a href="#catalog" onclick="filterByCategory('พัฒนาตนเอง')" class="hover:text-white transition">พัฒนาตนเอง</a></li>
+            <li><a href="#catalog" onclick="filterByCategory('วรรณกรรม')" class="hover:text-white transition">วรรณกรรม</a></li>
+            <li><a href="#catalog" onclick="filterByCategory('เทคโนโลยี')" class="hover:text-white transition">เทคโนโลยี</a></li>
+            <li><a href="#catalog" onclick="filterByCategory('ธุรกิจ')" class="hover:text-white transition">ธุรกิจ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-peach-soft mb-3 text-sm">ติดต่อ BookBloom</h4>
+          <ul class="space-y-2 text-sm text-sage-muted/90">
+            <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> hello@bookbloom.co.th</li>
+            <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> 02-123-4567</li>
+            <li class="flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> LINE: @bookbloom</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-10 pt-6 text-center text-xs text-sage-muted/70">
+        © 2026 BookBloom Online Bookstore. สงวนลิขสิทธิ์ทั้งหมด • ข้อมูลจำลองจัดเก็บใน LocalStorage
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS & DRAWERS ==================== -->
+
+  <!-- Book Detail Modal -->
+  <div id="bookDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn" onclick="if(event.target===this) closeBookModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-slideUp">
+      <div id="bookDetailContent" class="p-6 sm:p-8">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Cart Drawer -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-fadeIn" onclick="if(event.target===this) closeCartDrawer()">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col animate-slideInRight">
+      <div class="p-5 border-b border-forest/10 flex items-center justify-between bg-cream">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-forest"></i>
+          <h3 class="font-bold text-lg text-forest">ตะกร้าสินค้า</h3>
+        </div>
+        <button onclick="closeCartDrawer()" class="p-2 rounded-full hover:bg-forest/10 text-forest transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+      <div id="cartFooter" class="p-5 border-t border-forest/10 bg-cream space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn" onclick="if(event.target===this) closeCheckoutModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl animate-slideUp">
+      <div class="p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-forest">ชำระเงิน / สั่งซื้อหนังสือ</h3>
+          <button onclick="closeCheckoutModal()" class="p-2 rounded-full hover:bg-cream-warm text-forest">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล *</label>
+              <input type="text" id="coName" required placeholder="เช่น กนกวรรณ ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">เบอร์โทรศัพท์ *</label>
+              <input type="tel" id="coPhone" required placeholder="08x-xxx-xxxx" class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ที่อยู่จัดส่ง *</label>
+            <textarea id="coAddress" required rows="3" placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์" class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">วิธีชำระเงิน *</label>
+            <select id="coPayment" class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage">
+              <option value="PromptPay (QR Code)">PromptPay (QR Code)</option>
+              <option value="โอนเงินผ่านธนาคาร">โอนเงินผ่านธนาคาร</option>
+              <option value="เก็บเงินปลายทาง (COD)">เก็บเงินปลายทาง (COD)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">หมายเหตุถึงร้าน (ถ้ามี)</label>
+            <input type="text" id="coNote" placeholder="เช่น ฝากไว้ที่ป้อมยาม / ห่อของขวัญ" class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+
+          <!-- Order Summary -->
+          <div class="bg-cream-warm rounded-2xl p-4 border border-forest/10 space-y-2 text-sm">
+            <div class="font-bold text-forest mb-2">สรุปคำสั่งซื้อ</div>
+            <div id="checkoutSummaryItems" class="space-y-1.5 text-gray-600 max-h-36 overflow-y-auto pr-1"></div>
+            <div class="border-t border-forest/10 pt-2 mt-2 flex justify-between font-bold text-base text-forest">
+              <span>ยอดรวมสุทธิ</span>
+              <span id="checkoutTotalAmount">฿0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-full bg-forest text-white font-bold hover:bg-forest-light shadow-md transition">
+            ยืนยันการสั่งซื้อ
+          </button>
+        </form>
+
+        <!-- Success View -->
+        <div id="checkoutSuccessView" class="hidden text-center py-6 space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-full bg-sage-soft text-sage flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-2xl font-bold text-forest">สั่งซื้อสำเร็จเรียบร้อย!</h4>
+          <p class="text-sm text-gray-600">ขอบคุณที่เลือกซื้อหนังสือกับ BookBloom</p>
+          <div class="inline-block px-5 py-2 rounded-full bg-cream-warm border border-forest/15 font-mono font-bold text-forest text-lg" id="successOrderId">BB-20260001</div>
+          <p class="text-xs text-gray-500">ระบบได้ตัดจำนวนสต็อกหนังสือเรียบร้อยแล้ว คุณสามารถติดตามสถานะได้ที่หน้าประวัติคำสั่งซื้อ</p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="closeCheckoutModal(); switchView('orders');" class="px-6 py-2.5 rounded-full bg-forest text-white text-sm font-semibold hover:bg-forest-light transition">
+              ดูประวัติคำสั่งซื้อ
+            </button>
+            <button onclick="closeCheckoutModal(); switchView('store');" class="px-6 py-2.5 rounded-full bg-cream-warm text-forest text-sm font-semibold hover:bg-sage-soft transition">
+              เลือกซื้อหนังสือต่อ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn" onclick="if(event.target===this) closeAuthModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-slideUp">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-bold text-forest" id="authModalTitle">เข้าสู่ระบบ / สมัครสมาชิก</h3>
+        <button onclick="closeAuthModal()" class="p-2 rounded-full hover:bg-cream-warm text-forest">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="authLoggedOutView" class="space-y-4">
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อที่แสดง</label>
+            <input type="text" id="authNameInput" placeholder="เช่น นักอ่าน BookBloom" required class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">อีเมล</label>
+            <input type="email" id="authEmailInput" placeholder="name@example.com" required class="w-full px-4 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-forest text-white font-semibold hover:bg-forest-light transition">
+            เข้าสู่ระบบ / สมัครสมาชิก (จำลอง)
+          </button>
+        </form>
+        <div class="border-t border-forest/10 pt-3">
+          <p class="text-xs text-gray-500 text-center mb-2">เข้าใช้งานด่วน (Demo Mode)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="quickLogin('customer')" class="py-2 px-3 rounded-xl bg-sage-soft text-forest text-xs font-semibold hover:bg-sage-muted transition">ลูกค้าทดลอง</button>
+            <button onclick="quickLogin('admin')" class="py-2 px-3 rounded-xl bg-peach-soft text-forest-dark text-xs font-semibold hover:bg-peach transition">แอดมินร้าน</button>
+          </div>
+        </div>
+      </div>
+      <div id="authLoggedInView" class="hidden text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-sage-soft text-forest flex items-center justify-center text-2xl font-bold" id="authAvatar">B</div>
+        <div>
+          <div class="font-bold text-lg text-forest" id="authUserName"></div>
+          <div class="text-sm text-gray-500" id="authUserEmail"></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeAuthModal(); switchView('orders');" class="flex-1 py-2.5 rounded-full bg-cream-warm text-forest text-sm font-semibold hover:bg-sage-soft">ประวัติคำสั่งซื้อ</button>
+          <button onclick="logoutUser()" class="flex-1 py-2.5 rounded-full bg-peach-deep text-white text-sm font-semibold hover:opacity-90">ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Book Modal -->
+  <div id="adminBookModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn" onclick="if(event.target===this) closeAdminBookModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl animate-slideUp">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-bold text-forest" id="adminBookModalTitle">เพิ่มหนังสือใหม่</h3>
+        <button onclick="closeAdminBookModal()" class="p-2 rounded-full hover:bg-cream-warm text-forest">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="adminBookForm" onsubmit="saveAdminBook(event)" class="space-y-3.5 text-sm">
+        <input type="hidden" id="abId" />
+        <div>
+          <label class="block font-medium text-gray-700 mb-1">ชื่อหนังสือ *</label>
+          <input type="text" id="abTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">ผู้เขียน *</label>
+            <input type="text" id="abAuthor" required class="w-full px-3.5 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">หมวดหมู่ *</label>
+            <input type="text" id="abCategory" required list="categoryOptions" class="w-full px-3.5 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage" />
+            <datalist id="categoryOptions">
+              <option value="พัฒนาตนเอง"></option>
+              <option value="เทคโนโลยี"></option>
+              <option value="จิตวิทยา"></option>
+              <option value="วรรณกรรม"></option>
+              <option value="ธุรกิจ"></option>
+              <option value="เด็กและเยาวชน"></option>
+              <option value="ท่องเที่ยว"></option>
+              <option value="อาหาร"></option>
+              <option value="แฟนตาซี"></option>
+              <option value="สารคดี"></option>
+              <option value="ศิลปะ"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">ราคาปกติ (฿)</label>
+            <input type="number" id="abRegularPrice" min="1" required class="w-full px-3 py-2.5 rounded-xl border border-forest/20 bg-cream" />
+          </div>
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">ราคาขาย (฿)</label>
+            <input type="number" id="abSalePrice" min="1" required class="w-full px-3 py-2.5 rounded-xl border border-forest/20 bg-cream" />
+          </div>
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">สต็อก (เล่ม)</label>
+            <input type="number" id="abStock" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-forest/20 bg-cream" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-gray-700 mb-1">คำอธิบายหนังสือ</label>
+          <textarea id="abDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-forest/20 bg-cream focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-forest text-white font-semibold hover:bg-forest-light transition">
+          บันทึกข้อมูลหนังสือ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Storage Keys
+    const STORAGE_KEYS = {
+      BOOKS: 'bookbloom_books_v1',
+      CART: 'bookbloom_cart_v1',
+      ORDERS: 'bookbloom_orders_v1',
+      USER: 'bookbloom_user_v1'
+    };
+
+    // Cover Themes
+    const COVER_THEMES = {
+      'พัฒนาตนเอง': { bg: 'linear-gradient(145deg, #1B4332, #40916C)', text: '#FFFFFF', accent: '#F4A261', icon: 'sprout' },
+      'เทคโนโลยี': { bg: 'linear-gradient(145deg, #1D3557, #457B9D)', text: '#FFFFFF', accent: '#A8DADC', icon: 'cpu' },
+      'จิตวิทยา': { bg: 'linear-gradient(145deg, #264653, #2A9D8F)', text: '#FFFFFF', accent: '#E9C46A', icon: 'brain' },
+      'วรรณกรรม': { bg: 'linear-gradient(145deg, #6B4F4F, #B5838D)', text: '#FFFFFF', accent: '#FDE8D7', icon: 'feather' },
+      'ธุรกิจ': { bg: 'linear-gradient(145deg, #283618, #606C38)', text: '#FFFFFF', accent: '#DDA15E', icon: 'trending-up' },
+      'เด็กและเยาวชน': { bg: 'linear-gradient(145deg, #E76F51, #F4A261)', text: '#FFFFFF', accent: '#FFF3E6', icon: 'cat' },
+      'ท่องเที่ยว': { bg: 'linear-gradient(145deg, #006D77, #83C5BE)', text: '#FFFFFF', accent: '#FFDDD2', icon: 'compass' },
+      'อาหาร': { bg: 'linear-gradient(145deg, #9B2226, #CA6702)', text: '#FFFFFF', accent: '#EE9B00', icon: 'utensils' },
+      'แฟนตาซี': { bg: 'linear-gradient(145deg, #240046, #5A189A)', text: '#FFFFFF', accent: '#FFD166', icon: 'sparkles' },
+      'สารคดี': { bg: 'linear-gradient(145deg, #354F52, #52796F)', text: '#FFFFFF', accent: '#CAD2C5', icon: 'globe' },
+      'ศิลปะ': { bg: 'linear-gradient(145deg, #6D597A, #E56B6F)', text: '#FFFFFF', accent: '#FDE8D7', icon: 'palette' }
+    };
+
+    // Initial 19 Books Data
+    const INITIAL_BOOKS = [
+      { id: 'BK001', title: 'Atomic Habits', author: 'James Clear', category: 'พัฒนาตนเอง', regularPrice: 350, salePrice: 295, stock: 24, description: 'หนังสือที่จะเปลี่ยนชีวิตคุณด้วยการสร้างนิสัยเล็ก ๆ ที่ให้ผลลัพธ์ยิ่งใหญ่ พัฒนาตัวเองวันละ 1% เพื่อความสำเร็จระยะยาว', tags: ['bestseller', 'featured', 'sale'], customBg: 'linear-gradient(145deg, #FDE8D7, #F4A261)', customText: '#1B4332' },
+      { id: 'BK002', title: 'Clean Code', author: 'Robert C. Martin', category: 'เทคโนโลยี', regularPrice: 490, salePrice: 420, stock: 15, description: 'คู่มือระดับตำนานสำหรับนักพัฒนาซอฟต์แวร์ เรียนรู้วิธีเขียนโค้ดที่สะอาด อ่านง่าย และดูแลรักษาได้อย่างมืออาชีพ', tags: ['featured', 'sale'] },
+      { id: 'BK003', title: 'คิดเร็วและช้า', author: 'Daniel Kahneman', category: 'จิตวิทยา', regularPrice: 380, salePrice: 320, stock: 18, description: 'เจาะลึกระบบความคิดของมนุษย์ทั้ง 2 ระบบ โดยเจ้าของรางวัลโนเบล เพื่อให้คุณตัดสินใจได้อย่างเฉียบคมยิ่งขึ้น', tags: ['bestseller', 'sale'] },
+      { id: 'BK004', title: 'Deep Work', author: 'Cal Newport', category: 'พัฒนาตนเอง', regularPrice: 320, salePrice: 280, stock: 20, description: 'กฎเหล็กสำหรับการโฟกัสและทำงานเชิงลึกในโลกที่เต็มไปด้วยสิ่งรบกวน เพิ่มประสิทธิภาพการทำงานให้สูงขึ้นอย่างก้าวกระโดด', tags: ['sale'] },
+      { id: 'BK005', title: 'ร้านกาแฟสำหรับคนหลงทาง', author: 'กานติมา วัฒนากูล', category: 'วรรณกรรม', regularPrice: 320, salePrice: 285, stock: 14, description: 'นิยายอบอุ่นหัวใจ ณ ร้านกาแฟเล็ก ๆ ในซอยเงียบสงบ ที่ต้อนรับผู้คนที่กำลังค้นหาความหมายของชีวิต', tags: ['bestseller', 'sale'] },
+      { id: 'BK006', title: 'สวนของความคิด', author: 'ณัฐพล ใจเย็น', category: 'พัฒนาตนเอง', regularPrice: 350, salePrice: 320, stock: 12, description: 'ชวนปลูกและดูแลสวนแห่งความคิดภายในใจ ลดความวิตกกังวล และเปิดพื้นที่ให้ความสงบได้เติบโต', tags: [] },
+      { id: 'BK007', title: 'ฤดูที่เราเติบโต', author: 'แพรวา สายลม', category: 'วรรณกรรม', regularPrice: 290, salePrice: 260, stock: 16, description: 'เรื่องราวการเดินทางผ่านฤดูกาลแห่งความทรงจำ มิตรภาพ และการเติบโตเป็นผู้ใหญ่ที่อ่อนโยน', tags: ['sale'] },
+      { id: 'BK008', title: 'คิดเป็น เห็นทาง', author: 'ธนกร วิริยะ', category: 'ธุรกิจ', regularPrice: 430, salePrice: 390, stock: 11, description: 'กรอบความคิดเชิงกลยุทธ์สำหรับผู้ประกอบการและคนทำงานที่ต้องการมองเห็นโอกาสใหม่ ๆ ในโลกธุรกิจ', tags: [] },
+      { id: 'BK009', title: 'โลกใบเล็กของแมวสีเทา', author: 'มินตรา สุขใจ', category: 'เด็กและเยาวชน', regularPrice: 220, salePrice: 195, stock: 28, description: 'นิทานภาพแสนน่ารักเกี่ยวกับการผจญภัยของเจ้าเหมียวสีเทาในหมู่บ้านแสนอบอุ่น อ่านได้ทั้งเด็กและผู้ใหญ่', tags: ['sale'] },
+      { id: 'BK010', title: 'เริ่มต้นวันด้วยใจเบา', author: 'อรทัย รัตนากร', category: 'พัฒนาตนเอง', regularPrice: 280, salePrice: 245, stock: 22, description: 'บทความสั้น ๆ สำหรับอ่านยามเช้า เพื่อเริ่มต้นวันใหม่ด้วยพลังบวกและความเบาสบายใจ', tags: ['sale'] },
+      { id: 'BK011', title: 'บันทึกจากริมทะเล', author: 'ชลธิชา ทองดี', category: 'ท่องเที่ยว', regularPrice: 390, salePrice: 350, stock: 9, description: 'รวมบันทึกการเดินทางเลียบชายฝั่งทะเลทั่วไทย พร้อมภาพถ่ายและเรื่องราวผู้คนระหว่างทาง', tags: [] },
+      { id: 'BK012', title: 'สูตรลับวันหยุด', author: 'เชฟก้อง ครัวบ้านสวน', category: 'อาหาร', regularPrice: 340, salePrice: 299, stock: 17, description: 'รวบรวม 50 เมนูทำง่ายแสนอร่อยสำหรับวันหยุดสุดสัปดาห์ เติมความสุขให้โต๊ะอาหารในครอบครัว', tags: ['sale'] },
+      { id: 'BK013', title: 'ศิลปะของการฟัง', author: 'ดร.ปิยะพงษ์ เมธา', category: 'พัฒนาตนเอง', regularPrice: 310, salePrice: 275, stock: 13, description: 'ทักษะการฟังอย่างลึกซึ้งที่จะช่วยเปลี่ยนความสัมพันธ์ทั้งในครอบครัวและการทำงานให้ดียิ่งขึ้น', tags: [] },
+      { id: 'BK014', title: 'ดาวดวงสุดท้ายในเมือง', author: 'รวิสรา จันทรา', category: 'แฟนตาซี', regularPrice: 480, salePrice: 420, stock: 10, description: 'นวนิยายแฟนตาซีสุดตระการตา เมื่อแสงดาวดวงสุดท้ายกำลังจะดับลง เด็กหนุ่มผู้ถือแผนที่โบราณจึงต้องออกเดินทาง', tags: ['featured', 'sale'] },
+      { id: 'BK015', title: 'บ้านที่มีหน้าต่างสีฟ้า', author: 'ศศิธร พงศ์ไพศาล', category: 'วรรณกรรม', regularPrice: 260, salePrice: 230, stock: 19, description: 'เรื่องสั้นละเมียดละไมเกี่ยวกับผู้คนที่อาศัยอยู่ในบ้านริมคลองที่มีหน้าต่างสีฟ้าเป็นเอกลักษณ์', tags: ['sale'] },
+      { id: 'BK016', title: 'การเงินฉบับเริ่มต้น', author: 'วรเมธ เศรษฐกิจ', category: 'ธุรกิจ', regularPrice: 400, salePrice: 365, stock: 21, description: 'ปูพื้นฐานการวางแผนการเงิน การออม และการลงทุนแบบเข้าใจง่ายสำหรับวัยเริ่มต้นทำงาน', tags: [] },
+      { id: 'BK017', title: 'ดอกไม้ในวันที่ฝนตก', author: 'ลลิตา ใบไม้', category: 'วรรณกรรม', regularPrice: 290, salePrice: 255, stock: 15, description: 'ความเรียงให้กำลังใจสำหรับวันที่เหนื่อยล้า เพราะแม้ในวันที่ฝนตก ดอกไม้ก็ยังคงงดงามเสมอ', tags: ['bestseller', 'sale'] },
+      { id: 'BK018', title: 'วิทยาศาสตร์รอบตัวเรา', author: 'ผศ.ดร.อัครเดช วิทย์', category: 'สารคดี', regularPrice: 350, salePrice: 310, stock: 12, description: 'เปิดโลกความมหัศจรรย์ของวิทยาศาสตร์ในชีวิตประจำวัน อธิบายด้วยภาษาสนุกและเข้าใจง่าย', tags: [] },
+      { id: 'BK019', title: 'วาดฝันให้เป็นจริง', author: 'ภคพล ศิลป์สร้าง', category: 'ศิลปะ', regularPrice: 380, salePrice: 330, stock: 8, description: 'แรงบันดาลใจและเทคนิคการสร้างสรรค์ผลงานศิลปะตั้งแต่เริ่มต้นจนค้นพบสไตล์ของตัวเอง', tags: ['sale'] }
+    ];
+
+    // Initial Sample Orders
+    const INITIAL_ORDERS = [
+      {
+        id: 'BB-20261001',
+        date: '2026-12-20 14:35',
+        customer: { name: 'สมชาย รักการอ่าน', phone: '081-234-5678', address: '45/2 ซอยลาดพร้าว 18 กรุงเทพฯ 10900', payment: 'PromptPay (QR Code)', note: 'ห่อกันกระแทกหนา ๆ' },
+        items: [
+          { id: 'BK001', title: 'Atomic Habits', price: 295, qty: 1 },
+          { id: 'BK003', title: 'คิดเร็วและช้า', price: 320, qty: 1 }
+        ],
+        total: 615,
+        status: 'จัดส่งแล้ว'
+      },
+      {
+        id: 'BB-20261002',
+        date: '2026-12-22 10:12',
+        customer: { name: 'นภาวรรณ สุขสันต์', phone: '089-876-5432', address: '99 หมู่ 4 ต.ไทรม้า อ.เมือง จ.นนทบุรี 11000', payment: 'เก็บเงินปลายทาง (COD)', note: '' },
+        items: [
+          { id: 'BK005', title: 'ร้านกาแฟสำหรับคนหลงทาง', price: 285, qty: 2 }
+        ],
+        total: 570,
+        status: 'รอดำเนินการ'
+      }
+    ];
+
+    // State
+    let books = [];
+    let cart = [];
+    let orders = [];
+    let currentUser = null;
+    let currentTagFilter = 'all';
+
+    // ==================== INITIALIZATION ====================
+    function loadData() {
+      try {
+        books = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKS)) || INITIAL_BOOKS;
+        cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || [];
+        orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || INITIAL_ORDERS;
+        currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER)) || null;
+      } catch (e) {
+        books = [...INITIAL_BOOKS];
+        cart = [];
+        orders = [...INITIAL_ORDERS];
+        currentUser = null;
+      }
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.BOOKS, JSON.stringify(books));
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+    }
+
+    function getBookStatus(stock) {
+      if (stock <= 0) return { label: 'สินค้าหมด', cls: 'bg-red-100 text-red-700' };
+      if (stock <= 5) return { label: 'สินค้าใกล้หมด', cls: 'bg-amber-100 text-amber-800' };
+      return { label: 'พร้อมส่ง', cls: 'bg-sage-soft text-forest' };
+    }
+
+    function getDiscountPercent(regular, sale) {
+      if (!regular || sale >= regular) return 0;
+      return Math.round(((regular - sale) / regular) * 100);
+    }
+
+    function formatPrice(num) {
+      return '฿' + Number(num).toLocaleString('th-TH');
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-forest text-white border-sage-light',
+        error: 'bg-peach-deep text-white border-red-200',
+        info: 'bg-white text-forest border-forest/20 shadow-lg'
+      };
+      const icon = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium animate-slideUp ${colors[type] || colors.success}`;
+      el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // ==================== VIEW SWITCHING ====================
+    function switchView(view) {
+      document.getElementById('viewStore').classList.toggle('hidden', view !== 'store');
+      document.getElementById('viewOrders').classList.toggle('hidden', view !== 'orders');
+      document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'orders') renderOrders();
+      if (view === 'admin') renderAdminDashboard();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // ==================== CSS BOOK COVER COMPONENT ====================
+    function renderBookCoverHTML(book, size = 'normal') {
+      const theme = COVER_THEMES[book.category] || { bg: 'linear-gradient(145deg, #1B4332, #40916C)', text: '#FFFFFF', accent: '#F4A261', icon: 'book' };
+      const bg = book.customBg || theme.bg;
+      const textColor = book.customText || theme.text;
+      const discount = getDiscountPercent(book.regularPrice, book.salePrice);
+
+      return `
+        <div class="book-cover p-3 sm:p-4 flex flex-col justify-between select-none" style="background: ${bg}; color: ${textColor};">
+          ${discount > 0 ? `<span class="absolute top-2 right-2 bg-peach-deep text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow z-10">-${discount}%</span>` : ''}
+          <div class="flex items-center justify-between opacity-80">
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold truncate pr-8">${book.category}</span>
+          </div>
+          <div class="my-auto py-2">
+            <div class="font-bold ${size === 'large' ? 'text-lg sm:text-xl' : 'text-xs sm:text-sm'} leading-snug line-clamp-2 drop-shadow-sm">${book.title}</div>
+            <div class="w-6 h-0.5 my-2 rounded-full opacity-70" style="background: ${theme.accent}"></div>
+            <div class="text-[10px] sm:text-xs opacity-85 truncate">${book.author}</div>
+          </div>
+          <div class="flex items-center justify-between opacity-75">
+            <span class="text-[9px] font-mono">${book.id}</span>
+            <i data-lucide="${theme.icon}" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== BOOK CARD COMPONENT ====================
+    function renderBookCardHTML(book) {
+      const status = getBookStatus(book.stock);
+      const isOut = book.stock <= 0;
+      return `
+        <div class="book-card bg-white rounded-2xl border border-forest/10 p-3 sm:p-4 flex flex-col h-full cursor-pointer" onclick="openBookModal('${book.id}')">
+          <div class="mb-3">
+            ${renderBookCoverHTML(book)}
+          </div>
+          <div class="flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cream-warm text-forest truncate">${book.category}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${status.cls}">${status.label}</span>
+            </div>
+            <h3 class="font-bold text-sm sm:text-base text-forest leading-snug line-clamp-2 mb-0.5">${book.title}</h3>
+            <p class="text-xs text-gray-500 truncate mb-2">${book.author}</p>
+            <div class="mt-auto pt-2 border-t border-forest/5 flex items-end justify-between gap-2">
+              <div>
+                ${book.salePrice < book.regularPrice ? `<div class="text-[11px] text-gray-400 line-through">${formatPrice(book.regularPrice)}</div>` : ''}
+                <div class="font-bold text-base sm:text-lg text-peach-deep leading-none">${formatPrice(book.salePrice)}</div>
+              </div>
+              <button
+                onclick="event.stopPropagation(); addToCart('${book.id}', 1);"
+                ${isOut ? 'disabled' : ''}
+                class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition ${isOut ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-forest text-white hover:bg-forest-light'}"
+                title="เพิ่มลงตะกร้า"
+              >
+                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">${isOut ? 'หมด' : 'เพิ่ม'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== RENDER STOREFRONT ====================
+    function renderStorefront() {
+      document.getElementById('heroBookCount').textContent = books.length + '+';
+
+      // Categories
+      const catCounts = {};
+      books.forEach(b => catCounts[b.category] = (catCounts[b.category] || 0) + 1);
+      const catEntries = Object.entries(catCounts).slice(0, 10);
+
+      document.getElementById('categoryGrid').innerHTML = catEntries.map(([cat, count]) => {
+        const theme = COVER_THEMES[cat] || { icon: 'book' };
+        return `
+          <button onclick="filterByCategory('${cat}')" class="group bg-white hover:bg-forest rounded-2xl p-4 border border-forest/10 text-left transition shadow-sm hover:shadow-md flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sage-soft text-forest group-hover:bg-white/20 group-hover:text-white flex items-center justify-center shrink-0 transition">
+              <i data-lucide="${theme.icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-forest group-hover:text-white truncate transition">${cat}</div>
+              <div class="text-xs text-gray-500 group-hover:text-sage-soft transition">${count} เล่ม</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Category Dropdown
+      const catSelect = document.getElementById('categoryFilter');
+      const currentCat = catSelect.value;
+      catSelect.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` +
+        Object.keys(catCounts).map(c => `<option value="${c}">${c} (${catCounts[c]})</option>`).join('');
+      if ([...catSelect.options].some(o => o.value === currentCat)) catSelect.value = currentCat;
+
+      // Featured / Bestseller / Sale
+      const featured = books.filter(b => b.tags && b.tags.includes('featured')).slice(0, 4);
+      const bestsellers = books.filter(b => b.tags && b.tags.includes('bestseller')).slice(0, 4);
+      const onSale = books.filter(b => b.salePrice < b.regularPrice).slice(0, 4);
+
+      document.getElementById('featuredGrid').innerHTML = featured.map(renderBookCardHTML).join('');
+      document.getElementById('bestsellerGrid').innerHTML = bestsellers.map(renderBookCardHTML).join('');
+      document.getElementById('saleGrid').innerHTML = onSale.map(renderBookCardHTML).join('');
+
+      applyFilters();
+      lucide.createIcons();
+    }
+
+    // ==================== SEARCH & FILTERS ====================
+    function handleGlobalSearch(val) {
+      document.getElementById('catalogSearchInput').value = val;
+      document.getElementById('headerSearchInput').value = val;
+      document.getElementById('mobileSearchInput').value = val;
+      switchView('store');
+      applyFilters();
+    }
+
+    function filterByCategory(cat) {
+      switchView('store');
+      currentTagFilter = 'all';
+      document.getElementById('categoryFilter').value = cat;
+      applyFilters();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filterByTag(tag) {
+      switchView('store');
+      currentTagFilter = tag;
+      document.getElementById('categoryFilter').value = 'all';
+      applyFilters();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      currentTagFilter = 'all';
+      document.getElementById('catalogSearchInput').value = '';
+      document.getElementById('headerSearchInput').value = '';
+      document.getElementById('mobileSearchInput').value = '';
+      document.getElementById('categoryFilter').value = 'all';
+      document.getElementById('priceFilter').value = 'all';
+      document.getElementById('sortFilter').value = 'default';
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const priceRange = document.getElementById('priceFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      let result = books.filter(b => {
+        const matchSearch = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q);
+        const matchCat = cat === 'all' || b.category === cat;
+        const matchTag = currentTagFilter === 'all' || (b.tags && b.tags.includes(currentTagFilter));
+        let matchPrice = true;
+        if (priceRange !== 'all') {
+          const [min, max] = priceRange.split('-').map(Number);
+          matchPrice = b.salePrice >= min && b.salePrice <= max;
+        }
+        return matchSearch && matchCat && matchTag && matchPrice;
+      });
+
+      if (sort === 'price-asc') result.sort((a, b) => a.salePrice - b.salePrice);
+      if (sort === 'price-desc') result.sort((a, b) => b.salePrice - a.salePrice);
+      if (sort === 'title-asc') result.sort((a, b) => a.title.localeCompare(b.title, 'th'));
+
+      const grid = document.getElementById('catalogGrid');
+      const empty = document.getElementById('catalogEmptyState');
+      const label = currentTagFilter === 'bestseller' ? ' (เฉพาะหนังสือขายดี)' : currentTagFilter === 'featured' ? ' (เฉพาะหนังสือแนะนำ)' : '';
+      document.getElementById('catalogResultText').textContent = `แสดง ${result.length} รายการ${label}`;
+
+      if (result.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = result.map(renderBookCardHTML).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== BOOK DETAIL MODAL ====================
+    function openBookModal(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+      const status = getBookStatus(book.stock);
+      const discount = getDiscountPercent(book.regularPrice, book.salePrice);
+      const isOut = book.stock <= 0;
+
+      document.getElementById('bookDetailContent').innerHTML = `
+        <div class="flex justify-end mb-2">
+          <button onclick="closeBookModal()" class="p-2 rounded-full hover:bg-cream-warm text-forest">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="grid sm:grid-cols-12 gap-6 items-start">
+          <div class="sm:col-span-5 max-w-[220px] mx-auto w-full">
+            ${renderBookCoverHTML(book, 'large')}
+          </div>
+          <div class="sm:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-cream-warm text-forest text-xs font-semibold">${book.category}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${status.cls}">${status.label}</span>
+              <span class="text-xs text-gray-400 font-mono">รหัส: ${book.id}</span>
+            </div>
+            <h2 class="text-2xl font-bold text-forest leading-tight">${book.title}</h2>
+            <p class="text-sm text-gray-600">ผู้เขียน: <strong class="text-forest">${book.author}</strong></p>
+
+            <div class="flex items-baseline gap-3 py-2 border-y border-forest/10">
+              <span class="text-3xl font-bold text-peach-deep">${formatPrice(book.salePrice)}</span>
+              ${discount > 0 ? `
+                <span class="text-base text-gray-400 line-through">${formatPrice(book.regularPrice)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-peach-soft text-peach-deep text-xs font-bold">ลด ${discount}%</span>
+              ` : ''}
+            </div>
+
+            <p class="text-sm text-gray-600 leading-relaxed">${book.description || 'ไม่มีคำอธิบายเพิ่มเติม'}</p>
+            <div class="text-xs text-gray-500">คงเหลือในสต็อก: <strong class="text-forest">${book.stock} เล่ม</strong></div>
+
+            ${!isOut ? `
+              <div class="flex items-center gap-3 pt-2">
+                <div class="flex items-center border border-forest/20 rounded-full bg-cream">
+                  <button onclick="changeModalQty(-1, ${book.stock})" class="px-3.5 py-2 text-forest hover:bg-cream-warm rounded-l-full font-bold">-</button>
+                  <input id="modalQtyInput" type="number" value="1" min="1" max="${book.stock}" readonly class="w-10 text-center bg-transparent font-bold text-sm text-forest" />
+                  <button onclick="changeModalQty(1, ${book.stock})" class="px-3.5 py-2 text-forest hover:bg-cream-warm rounded-r-full font-bold">+</button>
+                </div>
+                <button onclick="addToCartFromModal('${book.id}')" class="flex-1 py-3 rounded-full bg-forest text-white font-semibold hover:bg-forest-light shadow-md inline-flex items-center justify-center gap-2 transition">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i> เพิ่มลงตะกร้า
+                </button>
+              </div>
+            ` : `
+              <button disabled class="w-full py-3 rounded-full bg-gray-200 text-gray-500 font-semibold cursor-not-allowed">สินค้าหมดชั่วคราว</button>
+            `}
+          </div>
+        </div>
+      `;
+      document.getElementById('bookDetailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function changeModalQty(delta, maxStock) {
+      const inp = document.getElementById('modalQtyInput');
+      let v = parseInt(inp.value, 10) + delta;
+      if (v < 1) v = 1;
+      if (v > maxStock) v = maxStock;
+      inp.value = v;
+    }
+
+    function addToCartFromModal(bookId) {
+      const qty = parseInt(document.getElementById('modalQtyInput').value, 10) || 1;
+      addToCart(bookId, qty);
+      closeBookModal();
+    }
+
+    function closeBookModal() {
+      document.getElementById('bookDetailModal').classList.add('hidden');
+    }
+
+    // ==================== SHOPPING CART ====================
+    function updateCartBadge() {
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartBadge').textContent = count;
+    }
+
+    function addToCart(bookId, qty = 1) {
+      const book = books.find(b => b.id === bookId);
+      if (!book || book.stock <= 0) {
+        showToast('ขออภัย หนังสือเล่มนี้สินค้าหมดแล้ว', 'error');
+        return;
+      }
+      const existing = cart.find(i => i.id === bookId);
+      if (existing) {
+        if (existing.qty + qty > book.stock) {
+          showToast(`สต็อกคงเหลือเพียง ${book.stock} เล่ม`, 'error');
+          return;
+        }
+        existing.qty += qty;
+      } else {
+        cart.push({ id: bookId, qty });
+      }
+      saveData();
+      updateCartBadge();
+      showToast(`เพิ่ม “${book.title}” ลงตะกร้าแล้ว`);
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById('cartDrawer').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cartDrawer').classList.add('hidden');
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cartItemsContainer');
+      const footer = document.getElementById('cartFooter');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-full bg-cream-warm flex items-center justify-center text-forest/40">
+              <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+            </div>
+            <div class="font-bold text-forest">ตะกร้าสินค้าว่างเปล่า</div>
+            <p class="text-xs text-gray-500">เลือกหนังสือเล่มโปรดของคุณเพิ่มลงตะกร้าได้เลย</p>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button onclick="closeCartDrawer()" class="w-full py-3 rounded-full bg-cream-warm text-forest font-semibold text-sm hover:bg-sage-soft transition">เลือกซื้อหนังสือต่อ</button>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      let subtotal = 0;
+      let regularTotal = 0;
+
+      container.innerHTML = cart.map(item => {
+        const book = books.find(b => b.id === item.id);
+        if (!book) return '';
+        subtotal += book.salePrice * item.qty;
+        regularTotal += book.regularPrice * item.qty;
+        return `
+          <div class="flex gap-3 p-3 rounded-2xl bg-cream border border-forest/10">
+            <div class="w-14 shrink-0">${renderBookCoverHTML(book)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between gap-2">
+                <h4 class="font-bold text-sm text-forest truncate">${book.title}</h4>
+                <button onclick="removeFromCart('${book.id}')" class="text-gray-400 hover:text-red-500 shrink-0" title="ลบ">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="text-xs text-gray-500 mb-2">${formatPrice(book.salePrice)} / เล่ม</div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center border border-forest/15 rounded-full bg-white text-xs">
+                  <button onclick="updateCartQty('${book.id}', -1)" class="px-2.5 py-1 hover:bg-cream-warm rounded-l-full font-bold">-</button>
+                  <span class="px-2 font-bold text-forest">${item.qty}</span>
+                  <button onclick="updateCartQty('${book.id}', 1)" class="px-2.5 py-1 hover:bg-cream-warm rounded-r-full font-bold">+</button>
+                </div>
+                <span class="font-bold text-sm text-peach-deep">${formatPrice(book.salePrice * item.qty)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const saved = Math.max(0, regularTotal - subtotal);
+      footer.innerHTML = `
+        <div class="space-y-1 text-sm">
+          ${saved > 0 ? `<div class="flex justify-between text-sage"><span>ประหยัดไปทั้งหมด</span><span class="font-semibold">-${formatPrice(saved)}</span></div>` : ''}
+          <div class="flex justify-between font-bold text-lg text-forest pt-1">
+            <span>ยอดรวมสุทธิ</span>
+            <span class="text-peach-deep">${formatPrice(subtotal)}</span>
+          </div>
+        </div>
+        <button onclick="openCheckoutModal()" class="w-full py-3.5 rounded-full bg-forest text-white font-bold hover:bg-forest-light shadow-md transition">
+          ดำเนินการสั่งซื้อ
+        </button>
+      `;
+      lucide.createIcons();
+    }
+
+    function updateCartQty(bookId, delta) {
+      const item = cart.find(i => i.id === bookId);
+      const book = books.find(b => b.id === bookId);
+      if (!item || !book) return;
+      const newQty = item.qty + delta;
+      if (newQty <= 0) {
+        removeFromCart(bookId);
+        return;
+      }
+      if (newQty > book.stock) {
+        showToast(`มีสินค้าในสต็อกเพียง ${book.stock} เล่ม`, 'error');
+        return;
+      }
+      item.qty = newQty;
+      saveData();
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    function removeFromCart(bookId) {
+      cart = cart.filter(i => i.id !== bookId);
+      saveData();
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    // ==================== CHECKOUT ====================
+    function openCheckoutModal() {
+      if (cart.length === 0) {
+        showToast('ตะกร้าสินค้าว่างเปล่า', 'error');
+        return;
+      }
+      closeCartDrawer();
+      document.getElementById('checkoutForm').classList.remove('hidden');
+      document.getElementById('checkoutSuccessView').classList.add('hidden');
+      if (currentUser && currentUser.name) {
+        document.getElementById('coName').value = currentUser.name;
+      }
+
+      let total = 0;
+      document.getElementById('checkoutSummaryItems').innerHTML = cart.map(item => {
+        const b = books.find(x => x.id === item.id);
+        if (!b) return '';
+        total += b.salePrice * item.qty;
+        return `<div class="flex justify-between"><span>${b.title} × ${item.qty}</span><span class="font-medium">${formatPrice(b.salePrice * item.qty)}</span></div>`;
+      }).join('');
+      document.getElementById('checkoutTotalAmount').textContent = formatPrice(total);
+      document.getElementById('checkoutModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('coName').value.trim();
+      const phone = document.getElementById('coPhone').value.trim();
+      const address = document.getElementById('coAddress').value.trim();
+      const payment = document.getElementById('coPayment').value;
+      const note = document.getElementById('coNote').value.trim();
+
+      if (!name || !phone || !address) {
+        showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+        return;
+      }
+
+      // Check stock & build order items
+      const orderItems = [];
+      let total = 0;
+      for (const item of cart) {
+        const b = books.find(x => x.id === item.id);
+        if (!b || b.stock < item.qty) {
+          showToast(`สต็อก “${b ? b.title : ''}” ไม่เพียงพอ`, 'error');
+          return;
+        }
+        orderItems.push({ id: b.id, title: b.title, price: b.salePrice, qty: item.qty });
+        total += b.salePrice * item.qty;
+      }
+
+      // Deduct stock
+      orderItems.forEach(oi => {
+        const b = books.find(x => x.id === oi.id);
+        if (b) b.stock -= oi.qty;
+      });
+
+      const orderId = 'BB-2026' + String(Math.floor(1000 + Math.random() * 9000));
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+
+      orders.unshift({
+        id: orderId,
+        date: dateStr,
+        customer: { name, phone, address, payment, note },
+        items: orderItems,
+        total,
+        status: 'รอดำเนินการ'
+      });
+
+      cart = [];
+      saveData();
+      updateCartBadge();
+      renderStorefront();
+
+      document.getElementById('successOrderId').textContent = orderId;
+      document.getElementById('checkoutForm').classList.add('hidden');
+      document.getElementById('checkoutSuccessView').classList.remove('hidden');
+      showToast('สั่งซื้อหนังสือสำเร็จเรียบร้อย!');
+      lucide.createIcons();
+    }
+
+    // ==================== ORDER HISTORY ====================
+    function getOrderStatusBadge(status) {
+      const map = {
+        'รอดำเนินการ': 'bg-amber-100 text-amber-800',
+        'กำลังจัดส่ง': 'bg-blue-100 text-blue-800',
+        'จัดส่งแล้ว': 'bg-sage-soft text-forest',
+        'ยกเลิกแล้ว': 'bg-red-100 text-red-700'
+      };
+      return map[status] || 'bg-gray-100 text-gray-700';
+    }
+
+    function renderOrders() {
+      const list = document.getElementById('ordersList');
+      if (orders.length === 0) {
+        list.innerHTML = `<div class="bg-white rounded-3xl p-12 text-center border border-forest/10 text-gray-500">ยังไม่มีประวัติคำสั่งซื้อ</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(order => `
+        <div class="bg-white rounded-2xl border border-forest/10 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-forest/10">
+            <div>
+              <div class="font-mono font-bold text-forest text-base">${order.id}</div>
+              <div class="text-xs text-gray-500">วันที่สั่งซื้อ: ${order.date} • ${order.customer.payment}</div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${getOrderStatusBadge(order.status)}">${order.status}</span>
+          </div>
+
+          <div class="space-y-1.5 text-sm">
+            ${order.items.map(i => `
+              <div class="flex justify-between text-gray-700">
+                <span>${i.title} <span class="text-gray-400">× ${i.qty}</span></span>
+                <span class="font-medium">${formatPrice(i.price * i.qty)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-forest/10">
+            <div class="text-sm text-gray-600">ผู้รับ: <strong class="text-forest">${order.customer.name}</strong></div>
+            <div class="flex items-center gap-3">
+              <div class="text-lg font-bold text-peach-deep">รวม ${formatPrice(order.total)}</div>
+              ${order.status === 'รอดำเนินการ' ? `
+                <button onclick="cancelOrder('${order.id}')" class="px-4 py-1.5 rounded-full border border-red-300 text-red-600 text-xs font-semibold hover:bg-red-50 transition">
+                  ยกเลิกคำสั่งซื้อ
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function cancelOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order || order.status !== 'รอดำเนินการ') return;
+      order.status = 'ยกเลิกแล้ว';
+      // Restore stock
+      order.items.forEach(item => {
+        const b = books.find(x => x.id === item.id);
+        if (b) b.stock += item.qty;
+      });
+      saveData();
+      renderOrders();
+      renderStorefront();
+      showToast(`ยกเลิกคำสั่งซื้อ ${orderId} และคืนสต็อกแล้ว`, 'info');
+    }
+
+    // ==================== AUTH ====================
+    function updateAuthUI() {
+      const text = document.getElementById('authBtnText');
+      if (currentUser) {
+        text.textContent = currentUser.name.split(' ')[0];
+      } else {
+        text.textContent = 'เข้าสู่ระบบ';
+      }
+    }
+
+    function openAuthModal() {
+      const loggedIn = !!currentUser;
+      document.getElementById('authLoggedOutView').classList.toggle('hidden', loggedIn);
+      document.getElementById('authLoggedInView').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) {
+        document.getElementById('authAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        document.getElementById('authUserName').textContent = currentUser.name;
+        document.getElementById('authUserEmail').textContent = currentUser.email;
+      }
+      document.getElementById('authModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('authNameInput').value.trim();
+      const email = document.getElementById('authEmailInput').value.trim();
+      currentUser = { name, email, role: 'customer' };
+      saveData();
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`ยินดีต้อนรับคุณ ${name}!`);
+    }
+
+    function quickLogin(role) {
+      currentUser = role === 'admin'
+        ? { name: 'ผู้ดูแลระบบ BookBloom', email: 'admin@bookbloom.co.th', role: 'admin' }
+        : { name: 'กนกวรรณ ใจดี', email: 'reader@bookbloom.co.th', role: 'customer' };
+      saveData();
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`เข้าสู่ระบบในฐานะ ${currentUser.name}`);
+      if (role === 'admin') switchView('admin');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      saveData();
+      updateAuthUI();
+      closeAuthModal();
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    }
+
+    // ==================== ADMIN DASHBOARD ====================
+    function switchAdminTab(tab) {
+      const isBooks = tab === 'books';
+      document.getElementById('adminBooksPanel').classList.toggle('hidden', !isBooks);
+      document.getElementById('adminOrdersPanel').classList.toggle('hidden', isBooks);
+      document.getElementById('adminTabBooks').className = `px-5 py-2.5 text-sm font-semibold border-b-2 transition ${isBooks ? 'border-forest text-forest' : 'border-transparent text-gray-500 hover:text-forest'}`;
+      document.getElementById('adminTabOrders').className = `px-5 py-2.5 text-sm font-semibold border-b-2 transition ${!isBooks ? 'border-forest text-forest' : 'border-transparent text-gray-500 hover:text-forest'}`;
+    }
+
+    function renderAdminDashboard() {
+      const totalStock = books.reduce((s, b) => s + Number(b.stock), 0);
+      const totalSales = orders.filter(o => o.status !== 'ยกเลิกแล้ว').reduce((s, o) => s + o.total, 0);
+
+      document.getElementById('kpiTotalBooks').textContent = books.length;
+      document.getElementById('kpiTotalOrders').textContent = orders.length;
+      document.getElementById('kpiTotalSales').textContent = formatPrice(totalSales);
+      document.getElementById('kpiTotalStock').textContent = totalStock;
+
+      // Books Table
+      document.getElementById('adminBooksTableBody').innerHTML = books.map(b => {
+        const st = getBookStatus(b.stock);
+        return `
+          <tr class="hover:bg-cream/60">
+            <td class="px-4 py-3 font-mono text-xs text-gray-500">${b.id}</td>
+            <td class="px-4 py-3 font-semibold text-forest">${b.title}<div class="text-xs font-normal text-gray-500">${b.author}</div></td>
+            <td class="px-4 py-3 text-gray-600">${b.category}</td>
+            <td class="px-4 py-3 text-right font-bold text-peach-deep">${formatPrice(b.salePrice)}</td>
+            <td class="px-4 py-3 text-center font-semibold">${b.stock}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${st.cls}">${st.label}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openAdminBookModal('${b.id}')" class="p-1.5 rounded-lg bg-sage-soft text-forest hover:bg-sage-muted" title="แก้ไข"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+              <button onclick="deleteAdminBook('${b.id}')" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100" title="ลบ"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Orders Table
+      document.getElementById('adminOrdersTableBody').innerHTML = orders.map(o => `
+        <tr class="hover:bg-cream/60">
+          <td class="px-4 py-3 font-mono font-bold text-forest text-xs">${o.id}</td>
+          <td class="px-4 py-3 text-xs text-gray-500">${o.date}</td>
+          <td class="px-4 py-3"><div class="font-medium text-forest">${o.customer.name}</div><div class="text-xs text-gray-500">${o.customer.phone}</div></td>
+          <td class="px-4 py-3 text-xs text-gray-600">${o.items.map(i => `${i.title} (${i.qty})`).join(', ')}</td>
+          <td class="px-4 py-3 text-right font-bold text-peach-deep">${formatPrice(o.total)}</td>
+          <td class="px-4 py-3">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-forest/20 bg-cream text-xs font-semibold focus:outline-none">
+              ${['รอดำเนินการ', 'กำลังจัดส่ง', 'จัดส่งแล้ว', 'ยกเลิกแล้ว'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function openAdminBookModal(bookId = null) {
+      document.getElementById('adminBookForm').reset();
+      if (bookId) {
+        const b = books.find(x => x.id === bookId);
+        if (!b) return;
+        document.getElementById('adminBookModalTitle').textContent = 'แก้ไขข้อมูลหนังสือ';
+        document.getElementById('abId').value = b.id;
+        document.getElementById('abTitle').value = b.title;
+        document.getElementById('abAuthor').value = b.author;
+        document.getElementById('abCategory').value = b.category;
+        document.getElementById('abRegularPrice').value = b.regularPrice;
+        document.getElementById('abSalePrice').value = b.salePrice;
+        document.getElementById('abStock').value = b.stock;
+        document.getElementById('abDesc').value = b.description || '';
+      } else {
+        document.getElementById('adminBookModalTitle').textContent = 'เพิ่มหนังสือใหม่';
+        document.getElementById('abId').value = '';
+      }
+      document.getElementById('adminBookModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAdminBookModal() {
+      document.getElementById('adminBookModal').classList.add('hidden');
+    }
+
+    function saveAdminBook(e) {
+      e.preventDefault();
+      const id = document.getElementById('abId').value;
+      const payload = {
+        title: document.getElementById('abTitle').value.trim(),
+        author: document.getElementById('abAuthor').value.trim(),
+        category: document.getElementById('abCategory').value.trim(),
+        regularPrice: Number(document.getElementById('abRegularPrice').value),
+        salePrice: Number(document.getElementById('abSalePrice').value),
+        stock: Number(document.getElementById('abStock').value),
+        description: document.getElementById('abDesc').value.trim()
+      };
+
+      if (id) {
+        const idx = books.findIndex(b => b.id === id);
+        if (idx !== -1) books[idx] = { ...books[idx], ...payload };
+        showToast('อัปเดตข้อมูลหนังสือแล้ว');
+      } else {
+        const newId = 'BK' + String(books.length + 1).padStart(3, '0');
+        books.unshift({ id: newId, ...payload, tags: ['featured'] });
+        showToast('เพิ่มหนังสือใหม่เรียบร้อย');
+      }
+      saveData();
+      closeAdminBookModal();
+      renderAdminDashboard();
+      renderStorefront();
+    }
+
+    function deleteAdminBook(bookId) {
+      books = books.filter(b => b.id !== bookId);
+      saveData();
+      renderAdminDashboard();
+      renderStorefront();
+      showToast('ลบหนังสือออกจากระบบแล้ว', 'info');
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const prevStatus = order.status;
+      order.status = newStatus;
+
+      // Restore stock if newly cancelled
+      if (newStatus === 'ยกเลิกแล้ว' && prevStatus !== 'ยกเลิกแล้ว') {
+        order.items.forEach(item => {
+          const b = books.find(x => x.id === item.id);
+          if (b) b.stock += item.qty;
+        });
+      }
+      saveData();
+      renderAdminDashboard();
+      renderStorefront();
+      showToast(`อัปเดตสถานะ ${orderId} เป็น “${newStatus}” แล้ว`);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.onload = function () {
+      loadData();
+      updateAuthUI();
+      updateCartBadge();
+      renderStorefront();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
